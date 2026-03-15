@@ -1,6 +1,6 @@
 // MCP SSE Service factory for creating HTTP/SSE endpoints for local MCP endpoints
 
-use crate::mcp::StdioBridge;
+use crate::mcp::McpBridge;
 use rmcp::transport::streamable_http_server::session::local::LocalSessionManager;
 use rmcp::transport::streamable_http_server::{StreamableHttpServerConfig, StreamableHttpService};
 use std::sync::Arc;
@@ -11,11 +11,11 @@ use tokio_util::sync::CancellationToken;
 ///
 /// NOTE: This is only for local endpoints. Remote endpoints use axum-reverse-proxy instead.
 /// See api/mod.rs for the routing logic.
-pub(crate) fn create_local_sse_service(
+pub(crate) fn create_sse_service(
     client: Arc<crate::mcp::McpClient>,
     server_name: String,
     cancellation_token: CancellationToken,
-) -> StreamableHttpService<StdioBridge, LocalSessionManager> {
+) -> StreamableHttpService<McpBridge, LocalSessionManager> {
     let client_clone = client.clone();
     let server_name_clone = server_name.clone();
 
@@ -23,7 +23,7 @@ pub(crate) fn create_local_sse_service(
     // This will be called for each new SSE session
     // The factory must be sync, so we clone the already-initialized client
     let service_factory = move || {
-        Ok(StdioBridge::new(
+        Ok(McpBridge::new(
             client_clone.clone(),
             server_name_clone.clone(),
         ))

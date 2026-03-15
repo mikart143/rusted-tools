@@ -1,8 +1,10 @@
 use super::runtime::{McpRuntimeHandle, RuntimeState, spawn_runtime};
 use super::types::{ToolCallRequest, ToolCallResponse, ToolDefinition};
 use crate::error::{ProxyError, Result};
+use reqwest::Client;
 use rmcp::ServiceExt;
-use rmcp::transport::{StreamableHttpClientTransport, TokioChildProcess};
+use rmcp::transport::streamable_http_client::StreamableHttpClientWorker;
+use rmcp::transport::{TokioChildProcess, WorkerTransport};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::RwLock;
@@ -82,14 +84,16 @@ impl McpClient {
     }
 
     /// Initialize the MCP client with HTTP transport for remote servers
-    pub(crate) async fn init_with_http(&self, url: &str) -> Result<()> {
+    pub(crate) async fn init_with_streamable(
+        &self,
+        transport: WorkerTransport<StreamableHttpClientWorker<Client>>,
+        url: &str,
+    ) -> Result<()> {
         self.ensure_not_running().await?;
         info!(
-            "Initializing MCP HTTP client for server: {} at {}",
-            self.server_name, url
+            "Initializing MCP HTTP client for server: {}",
+            self.server_name
         );
-
-        let transport = StreamableHttpClientTransport::from_uri(url);
 
         let ct = CancellationToken::new();
         let ct_clone = ct.clone();

@@ -71,6 +71,8 @@ pub struct EndpointConfig {
     pub endpoint_type: EndpointKindConfig,
     #[serde(default)]
     pub tools: Option<ToolFilter>,
+    #[serde(default)]
+    pub auth_header: Option<String>,
 }
 
 impl EndpointConfig {

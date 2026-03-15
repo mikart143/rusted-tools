@@ -18,12 +18,12 @@ use super::types::ToolDefinition;
 /// This translates HTTP/SSE requests into stdio protocol for local endpoints.
 /// Remote endpoints use direct HTTP reverse proxy instead.
 #[derive(Clone)]
-pub(crate) struct StdioBridge {
+pub(crate) struct McpBridge {
     client: Arc<McpClient>,
     server_name: String,
 }
 
-impl StdioBridge {
+impl McpBridge {
     pub(crate) fn new(client: Arc<McpClient>, server_name: String) -> Self {
         Self {
             client,
@@ -33,7 +33,7 @@ impl StdioBridge {
 }
 
 // Implement the MCP ServerHandler trait
-impl ServerHandler for StdioBridge {
+impl ServerHandler for McpBridge {
     fn get_info(&self) -> ServerInfo {
         ServerInfo {
             instructions: Some(format!("Proxy to {} MCP server", self.server_name)),

@@ -96,7 +96,7 @@ impl HttpTransportAdapter for LocalEndpoint {
 
         let client = self.client_holder.get();
         let sse_service =
-            crate::api::mcp_sse_service::create_local_sse_service(client, self.name.clone(), ct);
+            crate::api::mcp_sse_service::create_sse_service(client, self.name.clone(), ct);
 
         Ok(router.nest_service(&format!("/mcp/{}", path), sse_service))
     }
