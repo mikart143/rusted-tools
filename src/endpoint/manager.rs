@@ -1,8 +1,6 @@
-use crate::config::{EndpointConfig, EndpointKindConfig};
-use crate::endpoint::EndpointKind;
-use crate::endpoint::local::LocalEndpoint;
+use crate::config::EndpointConfig;
+use crate::endpoint::Endpoint;
 use crate::endpoint::registry::{EndpointInfo, EndpointRegistry, EndpointStatus, EndpointType};
-use crate::endpoint::remote::RemoteEndpoint;
 use crate::error::{ProxyError, Result};
 use crate::mcp::McpClient;
 use dashmap::DashMap;
@@ -12,11 +10,11 @@ use tokio::sync::RwLock;
 use tracing::{error, info, warn};
 
 /// Manager for all MCP endpoint instances (local and remote)
-/// Uses polymorphic storage via EndpointKind enum for unified handling
+/// Uses a unified Endpoint runtime type with transport-specific initialization
 #[derive(Clone)]
 pub struct EndpointManager {
     registry: EndpointRegistry,
-    endpoints: Arc<DashMap<String, Arc<RwLock<EndpointKind>>>>,
+    endpoints: Arc<DashMap<String, Arc<RwLock<Endpoint>>>>,
     restart_delay: Duration,
 }
 
@@ -41,38 +39,29 @@ impl EndpointManager {
         );
 
         for config in configs {
-            let endpoint_type = config.endpoint_type.clone();
-            match endpoint_type {
-                EndpointKindConfig::Local { auto_start, .. } => {
-                    self.init_local_endpoint(config, auto_start).await?;
-                }
-                EndpointKindConfig::Remote { .. } => {
-                    self.init_remote_endpoint(config).await?;
-                }
-            }
+            self.init_endpoint(config).await?;
         }
 
         Ok(())
     }
 
-    async fn init_local_endpoint(&self, config: EndpointConfig, auto_start: bool) -> Result<()> {
+    async fn init_endpoint(&self, config: EndpointConfig) -> Result<()> {
         let name = config.name.clone();
+        let endpoint = Endpoint::from_config(&config)?;
+        let endpoint_type = endpoint.endpoint_type();
 
         self.registry.register(
             name.clone(),
             name.clone(),
-            EndpointType::Local,
+            endpoint_type.clone(),
             config.tools.clone(),
         )?;
 
-        let local_config = config.to_local_settings()?;
-        let endpoint = LocalEndpoint::new(name.clone(), local_config);
-        let endpoint_kind = EndpointKind::Local(endpoint);
         self.endpoints
-            .insert(name.clone(), Arc::new(RwLock::new(endpoint_kind)));
+            .insert(name.clone(), Arc::new(RwLock::new(endpoint)));
 
-        if auto_start {
-            info!("Auto-starting local endpoint: {}", name);
+        if config.auto_start {
+            info!("Auto-starting {} endpoint: {}", endpoint_type, name);
             if let Err(e) = self.start_endpoint(&name).await {
                 error!("Failed to auto-start endpoint {}: {}", name, e);
             }
@@ -80,27 +69,6 @@ impl EndpointManager {
 
         Ok(())
     }
-
-    async fn init_remote_endpoint(&self, config: EndpointConfig) -> Result<()> {
-        let name = config.name.clone();
-
-        self.registry.register(
-            name.clone(),
-            name.clone(),
-            EndpointType::Remote,
-            config.tools.clone(),
-        )?;
-
-        let remote_endpoint = RemoteEndpoint::from_config(&config)?;
-        let endpoint_kind = EndpointKind::Remote(remote_endpoint);
-        self.endpoints
-            .insert(name.clone(), Arc::new(RwLock::new(endpoint_kind)));
-
-        info!("Registered remote endpoint: {} at path /{}", name, name);
-
-        Ok(())
-    }
-
     /// Start an MCP endpoint (works for both local and remote)
     pub(crate) async fn start_endpoint(&self, name: &str) -> Result<()> {
         let info = self.registry.get(name)?;
@@ -192,7 +160,7 @@ impl EndpointManager {
     }
 
     /// Get an endpoint instance by name (polymorphic access)
-    pub(crate) fn get_endpoint(&self, name: &str) -> Result<Arc<RwLock<EndpointKind>>> {
+    pub(crate) fn get_endpoint(&self, name: &str) -> Result<Arc<RwLock<Endpoint>>> {
         self.endpoints
             .get(name)
             .map(|entry| entry.value().clone())
@@ -254,9 +222,10 @@ mod tests {
                 command: "echo".to_string(),
                 args: vec!["hello".to_string()],
                 env: HashMap::new(),
-                auto_start: false,
             },
             tools: None,
+            auth_header: None,
+            auto_start: false,
         };
 
         manager.init_from_config(vec![config]).await.unwrap();
@@ -275,9 +244,10 @@ mod tests {
                 command: "echo".to_string(),
                 args: vec!["hello".to_string()],
                 env: HashMap::new(),
-                auto_start: false,
             },
             tools: None,
+            auth_header: None,
+            auto_start: false,
         };
 
         manager.init_from_config(vec![config]).await.unwrap();
@@ -299,6 +269,8 @@ mod tests {
                 url: "https://example.com".to_string(),
             },
             tools: None,
+            auth_header: None,
+            auto_start: false,
         };
 
         manager.init_from_config(vec![config]).await.unwrap();

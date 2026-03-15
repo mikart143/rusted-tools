@@ -61,12 +61,13 @@ mod tests {
                 command: "echo".to_string(),
                 args: vec![],
                 env: HashMap::new(),
-                auto_start: false,
             },
             tools: Some(ToolFilter {
                 include: Some(vec!["tool1".to_string()]),
                 exclude: None,
             }),
+            auth_header: None,
+            auto_start: false,
         };
 
         manager
@@ -92,6 +93,8 @@ mod tests {
                 url: "http://localhost:8080".to_string(),
             },
             tools: None,
+            auth_header: None,
+            auto_start: false,
         };
 
         manager

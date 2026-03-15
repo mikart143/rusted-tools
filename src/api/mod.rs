@@ -166,6 +166,8 @@ mod tests {
                     url: "http://127.0.0.1:19876".to_string(),
                 },
                 tools: None,
+                auth_header: None,
+                auto_start: false,
             }],
         };
 

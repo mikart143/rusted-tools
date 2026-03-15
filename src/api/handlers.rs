@@ -177,9 +177,10 @@ mod tests {
                     command: "echo".to_string(),
                     args: vec!["hello".to_string()],
                     env: HashMap::new(),
-                    auto_start: true,
                 },
                 tools: None,
+                auth_header: None,
+                auto_start: true,
             },
             EndpointConfig {
                 name: "test-remote".to_string(),
@@ -187,6 +188,8 @@ mod tests {
                     url: "http://localhost:8080".to_string(),
                 },
                 tools: None,
+                auth_header: None,
+                auto_start: true,
             },
         ];
 

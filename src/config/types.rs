@@ -1,4 +1,3 @@
-use crate::error::{ProxyError, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -73,24 +72,8 @@ pub struct EndpointConfig {
     pub tools: Option<ToolFilter>,
     #[serde(default)]
     pub auth_header: Option<String>,
-}
-
-impl EndpointConfig {
-    /// Extract local endpoint settings from this config
-    pub(crate) fn to_local_settings(&self) -> Result<LocalEndpointSettings> {
-        match &self.endpoint_type {
-            EndpointKindConfig::Local {
-                command, args, env, ..
-            } => Ok(LocalEndpointSettings {
-                command: command.clone(),
-                args: args.clone(),
-                env: env.clone(),
-            }),
-            _ => Err(ProxyError::Config(
-                "Expected local endpoint configuration".to_string(),
-            )),
-        }
-    }
+    #[serde(default = "default_auto_start")]
+    pub auto_start: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -101,8 +84,6 @@ pub enum EndpointKindConfig {
         args: Vec<String>,
         #[serde(default)]
         env: HashMap<String, String>,
-        #[serde(default = "default_auto_start")]
-        auto_start: bool,
     },
     Remote {
         url: String,
@@ -135,14 +116,6 @@ fn default_request_timeout_secs() -> u64 {
 
 fn default_restart_delay_ms() -> u64 {
     500
-}
-
-/// Local endpoint settings extracted from config
-#[derive(Debug, Clone)]
-pub(crate) struct LocalEndpointSettings {
-    pub command: String,
-    pub args: Vec<String>,
-    pub env: HashMap<String, String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

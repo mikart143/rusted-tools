@@ -151,9 +151,10 @@ args = ["hello"]
                         command: "echo".to_string(),
                         args: vec![],
                         env: Default::default(),
-                        auto_start: true,
                     },
                     tools: None,
+                    auth_header: None,
+                    auto_start: true,
                 },
                 EndpointConfig {
                     name: "server".to_string(),
@@ -161,9 +162,10 @@ args = ["hello"]
                         command: "echo".to_string(),
                         args: vec![],
                         env: Default::default(),
-                        auto_start: true,
                     },
                     tools: None,
+                    auth_header: None,
+                    auto_start: true,
                 },
             ],
         };
@@ -183,9 +185,10 @@ args = ["hello"]
                     command: "echo".to_string(),
                     args: vec![],
                     env: Default::default(),
-                    auto_start: true,
                 },
                 tools: None,
+                auth_header: None,
+                auto_start: true,
             }],
         };
 

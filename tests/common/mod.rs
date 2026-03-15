@@ -28,9 +28,10 @@ pub fn create_offline_config() -> AppConfig {
                     command: "cat".to_string(),
                     args: vec![],
                     env: HashMap::new(),
-                    auto_start: false,
                 },
                 tools: None,
+                auth_header: None,
+                auto_start: false,
             },
             EndpointConfig {
                 name: "remote-stub".to_string(),
@@ -38,6 +39,8 @@ pub fn create_offline_config() -> AppConfig {
                     url: "http://127.0.0.1:19876".to_string(),
                 },
                 tools: None,
+                auth_header: None,
+                auto_start: false,
             },
         ],
     }
@@ -62,6 +65,8 @@ pub fn create_live_remote_config() -> AppConfig {
                 url: "https://learn.microsoft.com/api/mcp".to_string(),
             },
             tools: None,
+            auth_header: None,
+            auto_start: false,
         }],
     }
 }
@@ -86,9 +91,10 @@ pub fn create_live_local_config() -> AppConfig {
                     "mcp/time".to_string(),
                 ],
                 env: HashMap::new(),
-                auto_start: false,
             },
             tools: None,
+            auth_header: None,
+            auto_start: false,
         }],
     }
 }
@@ -109,6 +115,8 @@ pub fn create_live_full_config() -> AppConfig {
                     url: "https://learn.microsoft.com/api/mcp".to_string(),
                 },
                 tools: None,
+                auth_header: None,
+                auto_start: false,
             },
             EndpointConfig {
                 name: "time".to_string(),
@@ -121,9 +129,10 @@ pub fn create_live_full_config() -> AppConfig {
                         "mcp/time".to_string(),
                     ],
                     env: HashMap::new(),
-                    auto_start: false,
                 },
                 tools: None,
+                auth_header: None,
+                auto_start: false,
             },
         ],
     }
